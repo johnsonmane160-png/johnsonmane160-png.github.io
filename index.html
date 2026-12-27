@@ -2,59 +2,110 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiniCut Studio — Step 9: Live Webcam &amp; Shortcuts</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MiniCut</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #0b0d12;
-      color: #f1f5f9;
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root {
+      --bg: #000000;
+      --surface: #0f0f10;
+      --sheet: #161618;
+      --bar: #1f1f22;
+      --line: #27272a;
+      --accent: #00d4da;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #000000;
+      color: var(--text);
       user-select: none;
+      overflow: hidden;
     }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      background: #1e293b;
-      height: 6px;
+      background: #2e2e32;
+      height: 3px;
       border-radius: 999px;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: #22d3ee;
+      background: #ffffff;
       cursor: pointer;
-      border: 2px solid #0b0d12;
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
-      transition: transform 0.12s ease;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
+      border: 1px solid #000000;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: #22d3ee;
+      background: #ffffff;
       cursor: pointer;
-      border: 2px solid #0b0d12;
+      border: 1px solid #000000;
     }
-    .checkerboard {
-      background-image: linear-gradient(45deg, #131722 25%, transparent 25%),
-        linear-gradient(-45deg, #131722 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #131722 75%),
-        linear-gradient(-45deg, transparent 75%, #131722 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    /* Transparent scrubber overlaid across ruler */
+    #timelineSlider {
+      background: transparent !important;
+      height: 28px;
+      cursor: pointer;
+    }
+    #timelineSlider::-webkit-slider-thumb {
+      width: 10px;
+      height: 24px;
+      border-radius: 3px;
+      background: transparent;
+      border: none;
+    }
+    #timelineSlider::-moz-range-thumb {
+      width: 10px;
+      height: 24px;
+      border-radius: 3px;
+      background: transparent;
+      border: none;
+    }
+    .filmstrip {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #2c303a 0px,
+          #3e4656 26px,
+          #20242c 28px,
+          #2d333f 54px,
+          #1d2028 56px
+        );
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .sheet-open {
+      transform: translateY(0%) !important;
+      pointer-events: auto !important;
+    }
+    .tool-active {
+      color: #ffffff !important;
+    }
+    .tool-active i, .tool-active svg {
+      color: #00d4da !important;
+    }
+    .drawer-panel input[type="text"] {
+      background: #232327;
+      border-color: #323238;
+    }
+    .drawer-panel input[type="text"]:focus {
+      border-color: #00d4da;
     }
   </style>
-  <meta name="theme-color" content="#0b0d12" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="MiniCut" />
@@ -62,500 +113,524 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
 </head>
-<body class="min-h-screen flex flex-col overflow-x-hidden">
+<body class="h-[100dvh] w-full flex flex-col bg-black text-zinc-100 overflow-hidden">
 
-  <!-- Top Header -->
-  <header class="h-14 border-b border-slate-800/80 bg-[#0f1219] px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-        <i data-lucide="scissors" class="w-4 h-4 text-slate-950"></i>
-      </div>
-      <div class="truncate">
-        <h1 class="text-sm font-semibold tracking-tight text-white leading-tight truncate">MiniCut Studio</h1>
-        <p class="text-[11px] text-cyan-400 font-medium leading-tight">Step 9 • Live Webcam &amp; Shortcuts</p>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <label for="mediaInput" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 border border-slate-700 transition">
-        <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i>
-        <span class="hidden md:inline">Upload Video</span>
-        <span class="md:hidden">Upload</span>
+  <!-- CapCut-Style Top Bar -->
+  <header class="h-12 px-3 bg-black flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-3">
+      <button id="topCloseBtn" type="button" class="w-8 h-8 flex items-center justify-center text-zinc-200 hover:text-white active:opacity-60" title="New / Reset to demo" aria-label="Reset">
+        <i data-lucide="x" class="w-6 h-6 stroke-[1.75]"></i>
+      </button>
+      <label for="mediaInput" class="w-8 h-8 flex items-center justify-center text-zinc-200 hover:text-white cursor-pointer active:opacity-60" title="Upload Video or Photo" aria-label="Upload">
+        <i data-lucide="plus-square" class="w-5 h-5 stroke-[1.75]"></i>
       </label>
       <input id="mediaInput" type="file" accept="video/*,image/*" class="hidden" />
-
-      <button id="webcamBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-emerald-300 border border-emerald-500/40 transition" title="Use your live webcam">
-        <i data-lucide="video" class="w-3.5 h-3.5"></i>
-        <span class="hidden md:inline" id="webcamBtnLabel">Webcam</span>
+      <button id="installAppBtn" type="button" class="hidden items-center gap-1 px-2 py-1 rounded-md bg-zinc-800 text-[11px] font-medium text-zinc-100">
+        <i data-lucide="smartphone" class="w-3 h-3"></i>
+        <span>Install</span>
       </button>
+    </div>
 
-      <button id="demoBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700/70 transition" title="Switch back to built-in demo scene">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span class="hidden md:inline">Demo</span>
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="resBtn" type="button" class="h-7 px-2.5 rounded-md bg-[#1c1c1e] text-[12px] font-semibold text-zinc-100 inline-flex items-center gap-1 active:bg-zinc-800">
+        <span id="resLabel">1080P</span>
+        <i data-lucide="chevron-down" class="w-3 h-3 text-zinc-400"></i>
       </button>
-
-      <button id="snapshotBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-100 border border-slate-700 transition" title="Save current frame as PNG">
-        <i data-lucide="camera" class="w-3.5 h-3.5 text-cyan-400"></i>
-        <span class="hidden sm:inline">Save Frame</span>
-      </button>
-
-      <button id="installAppBtn" type="button" class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition shadow-sm" title="Install MiniCut Studio as an app">
-        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-        <span class="hidden sm:inline">Install App</span>
-      </button>
-
-      <button id="exportBtn" type="button"  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-semibold text-slate-950 transition shadow-sm shadow-cyan-500/20">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i>
-        <span id="exportBtnLabel">Export Video</span>
+      <button id="exportBtn" type="button" class="h-7 px-3.5 rounded-md bg-[#00d4da] hover:bg-[#00bfc5] text-[12px] font-bold text-black inline-flex items-center justify-center active:scale-95 transition">
+        <span id="exportBtnLabel">Export</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 flex flex-col lg:flex-row min-h-0">
-
-    <!-- Center Preview Monitor -->
-    <section class="flex-1 flex flex-col min-w-0 bg-[#080a0e]">
-      <!-- Aspect Ratio Bar -->
-      <div class="px-4 py-2.5 flex items-center justify-between border-b border-slate-800/50 text-xs gap-2">
-        <div class="flex items-center gap-1.5 text-slate-400 min-w-0 flex-wrap">
-          <i data-lucide="monitor-play" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
-          <span id="sourceLabel" class="truncate max-w-[120px] sm:max-w-[180px]">Demo Clip</span>
-          <div class="flex items-center gap-1 ml-1">
-            <button id="undoBtn" type="button" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-300 disabled:opacity-35 transition" title="Undo (Ctrl+Z)" disabled>↩ Undo</button>
-            <button id="redoBtn" type="button" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-300 disabled:opacity-35 transition" title="Redo (Ctrl+Y)" disabled>↪ Redo</button>
-            <button id="saveDraftBtn" type="button" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-medium text-emerald-300 transition" title="Save edit settings in browser">Save Draft</button>
-            <button id="loadDraftBtn" type="button" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-medium text-cyan-300 transition" title="Restore saved edit settings">Load</button>
-          </div>
+  <!-- Main Black Preview Canvas -->
+  <section class="flex-1 min-h-0 bg-black flex items-center justify-center relative px-2 py-1 overflow-hidden">
+    <div id="canvasWrapper" class="relative bg-black flex items-center justify-center max-w-full max-h-full">
+      <canvas id="previewCanvas" width="960" height="540" class="block max-w-full max-h-[50dvh] w-auto h-auto cursor-crosshair touch-none"></canvas>
+      <label id="emptyMediaPrompt" for="mediaInput" class="cursor-pointer absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-500 hover:text-zinc-300 transition select-none">
+        <div class="w-11 h-11 rounded-full border border-zinc-700 bg-zinc-900/70 flex items-center justify-center">
+          <i data-lucide="plus" class="w-5 h-5"></i>
         </div>
-        <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-lg border border-slate-800 shrink-0">
-          <button type="button" data-ratio="16:9" class="ratio-btn px-2 py-1 rounded text-[11px] font-medium bg-cyan-500 text-slate-950 transition">16:9</button>
-          <button type="button" data-ratio="9:16" class="ratio-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white transition">9:16</button>
-          <button type="button" data-ratio="1:1" class="ratio-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white transition">1:1</button>
-        </div>
+        <span class="text-[11px] font-medium">Tap to add video or photo</span>
+      </label>
+      <!-- Keep hidden HUD refs intact for JS engine -->
+      <div id="presetBadge" class="hidden">Normal</div>
+      <div id="trackerHudBadge" class="hidden">
+        <span id="trackerHudText">Face Locked</span>
       </div>
-
-      <!-- Canvas Stage -->
-      <div class="flex-1 flex items-center justify-center p-4 sm:p-6 min-h-[240px] sm:min-h-[320px] checkerboard relative">
-        <div id="canvasWrapper" class="relative rounded-xl overflow-hidden shadow-2xl shadow-black/60 border border-slate-700/70 bg-black flex items-center justify-center max-w-full max-h-[46vh] lg:max-h-[55vh]">
-          <canvas id="previewCanvas" width="960" height="540" class="block max-w-full max-h-[46vh] lg:max-h-[55vh] w-auto h-auto cursor-crosshair touch-none"></canvas>
-          <div id="presetBadge" class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm border border-white/15 text-[11px] font-medium text-cyan-300 pointer-events-none">
-            Normal
-          </div>
-          <div id="trackerHudBadge" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-sm border border-emerald-400/40 text-[11px] font-medium text-emerald-300 flex items-center gap-1.5 pointer-events-none">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="trackerHudText">Face Locked</span>
-          </div>
-          <div id="exportBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-rose-600/90 backdrop-blur-sm border border-rose-300/40 text-[11px] font-semibold text-white items-center gap-2 shadow-lg pointer-events-none">
-            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-            <span id="exportProgressText">REC • Exporting 0%</span>
-          </div>
-        </div>
+      <div id="exportBanner" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-black/85 border border-zinc-700 text-[11px] font-semibold text-white items-center gap-2 pointer-events-none">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span id="exportProgressText">Exporting 0%</span>
       </div>
+    </div>
+  </section>
 
-      <!-- Transport, Speed, Trim Controls & Multi-Layer Timeline -->
-      <div class="bg-[#0f1219] border-t border-slate-800/80 px-4 py-3 flex flex-col gap-2">
-        <div class="flex items-center gap-2.5 sm:gap-3">
-          <button id="playPauseBtn" type="button" class="w-9 h-9 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center transition shrink-0" aria-label="Play or pause">
-            <i id="playIcon" data-lucide="pause" class="w-4 h-4"></i>
+  <!-- Playback Controls Row -->
+  <div class="h-11 px-4 bg-[#0a0a0a] flex items-center justify-between shrink-0 border-b border-zinc-900/90">
+    <button id="ratioCycleBtn" type="button" class="flex items-center gap-1.5 text-zinc-300 hover:text-white active:opacity-60" title="Switch Aspect Ratio">
+      <i data-lucide="maximize-2" class="w-[18px] h-[18px] stroke-[1.75]"></i>
+      <span id="ratioCycleLabel" class="text-[10px] font-medium text-zinc-400">16:9</span>
+    </button>
+
+    <button id="playPauseBtn" type="button" class="w-10 h-10 flex items-center justify-center text-white active:scale-90 transition" aria-label="Play or pause">
+      <i id="playIcon" data-lucide="play" class="w-6 h-6 stroke-[1.75]"></i>
+    </button>
+
+    <div class="flex items-center gap-3">
+      <button id="saveDraftBtn" type="button" class="text-zinc-300 hover:text-white active:opacity-60" title="Save Draft" aria-label="Save Draft">
+        <i data-lucide="layers" class="w-[18px] h-[18px] stroke-[1.75]"></i>
+      </button>
+      <button id="undoBtn" type="button" class="text-zinc-200 disabled:text-zinc-600 active:opacity-60" title="Undo" aria-label="Undo" disabled>
+        <i data-lucide="undo-2" class="w-[18px] h-[18px] stroke-[1.75]"></i>
+      </button>
+      <button id="redoBtn" type="button" class="text-zinc-200 disabled:text-zinc-600 active:opacity-60" title="Redo" aria-label="Redo" disabled>
+        <i data-lucide="redo-2" class="w-[18px] h-[18px] stroke-[1.75]"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- CapCut Multi-Track Timeline -->
+  <section class="bg-[#0f0f10] shrink-0 flex flex-col pt-2 pb-2.5 px-2 gap-1.5 relative">
+    <!-- Timecode & Ruler -->
+    <div class="flex items-center justify-between text-[10px] font-medium text-zinc-400 px-1 relative">
+      <div class="flex items-center gap-0.5 tabular-nums">
+        <span id="currentTimeLabel" class="text-zinc-100">00:00</span>
+        <span>/</span>
+        <span id="durationLabel">00:10</span>
+      </div>
+      <div class="flex-1 flex items-center justify-between ml-6 pr-2 text-[9px] text-zinc-500 tabular-nums pointer-events-none">
+        <span>00:00</span><span>•</span><span>00:02</span><span>•</span><span>00:04</span><span>•</span><span id="rulerEnd">00:10</span>
+      </div>
+      <div class="absolute inset-x-24 -top-1 bottom-0 flex items-center z-20">
+        <input id="timelineSlider" type="range" min="0" max="100" step="0.1" value="0" class="w-full" aria-label="Timeline scrubber" />
+      </div>
+    </div>
+
+    <!-- Tracks Grid -->
+    <div class="flex gap-2 items-start relative min-h-[126px]">
+      <!-- Left Fixed Rail -->
+      <div class="w-[82px] shrink-0 flex flex-col gap-1.5 pt-0.5">
+        <div class="flex items-center gap-1.5">
+          <button id="quickMuteBtn" type="button" class="flex-1 flex flex-col items-center justify-center gap-0.5 h-11 rounded bg-transparent text-zinc-300 active:opacity-60">
+            <i id="quickMuteIcon" data-lucide="volume-x" class="w-4 h-4 stroke-[1.75]"></i>
+            <span class="text-[8px] leading-tight text-center text-zinc-400">Mute<br>clip</span>
           </button>
-
-          <span id="currentTimeLabel" class="text-[11px] font-mono text-slate-300 w-10 text-right shrink-0">00:00</span>
-
-          <div class="flex-1 relative flex items-center">
-            <input id="timelineSlider" type="range" min="0" max="100" step="0.1" value="0" class="w-full" aria-label="Timeline scrubber" />
-          </div>
-
-          <span id="durationLabel" class="text-[11px] font-mono text-slate-500 w-10 shrink-0">00:10</span>
+          <button id="snapshotBtn" type="button" class="w-11 h-11 rounded-md bg-zinc-800 border border-zinc-700/80 flex flex-col items-center justify-center gap-0.5 text-zinc-100 active:opacity-70" title="Save current frame as Cover PNG">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span class="text-[8px] font-medium">Cover</span>
+          </button>
         </div>
 
-        <!-- Trim + Speed Control Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px]">
-          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span class="font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-1">
-              <i data-lucide="scissors" class="w-3 h-3"></i>
-              Trim
-            </span>
-            <button id="setInBtn" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
-              In: <span id="trimInLabel" class="font-mono text-amber-300">00:00</span>
-            </button>
-            <button id="setOutBtn" type="button" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition">
-              Out: <span id="trimOutLabel" class="font-mono text-amber-300">00:10</span>
-            </button>
-            <span class="text-slate-400 hidden sm:inline">Len: <strong id="trimLengthLabel" class="font-mono text-cyan-300">10.0s</strong></span>
-            <button id="resetTrimBtn" type="button" class="text-slate-400 hover:text-cyan-300 font-medium transition px-1">
-              Reset
-            </button>
-          </div>
-
-          <div class="flex items-center gap-1">
-            <span class="text-slate-400 font-semibold uppercase tracking-wider mr-1">Speed</span>
-            <button type="button" data-speed="0.5" class="speed-btn px-2 py-1 rounded font-mono text-[10px] font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">0.5x</button>
-            <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded font-mono text-[10px] font-semibold bg-cyan-500 text-slate-950 border border-cyan-400 transition">1x</button>
-            <button type="button" data-speed="1.5" class="speed-btn px-2 py-1 rounded font-mono text-[10px] font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">1.5x</button>
-            <button type="button" data-speed="2" class="speed-btn px-2 py-1 rounded font-mono text-[10px] font-semibold bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition">2x</button>
-          </div>
-        </div>
-
-        <!-- 5-Layer Visual Timeline -->
-        <div class="flex flex-col gap-1">
-          <div class="h-6 rounded-lg bg-slate-900 border border-slate-800 px-2 flex items-center gap-2 overflow-hidden">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 w-14 shrink-0">Video</span>
-            <div class="flex-1 h-4 rounded bg-slate-800/80 relative overflow-hidden">
-              <div id="trimRegionBar" class="absolute top-0 bottom-0 bg-gradient-to-r from-cyan-600/50 via-blue-600/50 to-indigo-600/50 border-x-2 border-amber-400 flex items-center px-2 overflow-hidden" style="left: 0%; width: 100%;">
-                <span id="trackName" class="text-[10px] font-medium text-cyan-100 truncate">demo-character.mp4</span>
-              </div>
-              <div id="playheadBar" class="absolute top-0 bottom-0 w-0.5 bg-cyan-300 shadow-[0_0_8px_#22d3ee]" style="left: 0%;"></div>
-            </div>
-          </div>
-
-          <div id="faceTrackRow" class="h-5 rounded-lg bg-slate-900 border border-slate-800 px-2 flex items-center gap-2 overflow-hidden">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-500/90 w-14 shrink-0">Tracker</span>
-            <div class="flex-1 h-3 rounded bg-emerald-500/20 border border-emerald-400/40 flex items-center px-2 relative overflow-hidden">
-              <span id="faceTrackLabel" class="text-[9px] font-medium text-emerald-200 truncate">Tracking Box • Live Coordinates</span>
-            </div>
-          </div>
-
-          <div id="textTrackRow" class="h-5 rounded-lg bg-slate-900 border border-slate-800 px-2 flex items-center gap-2 overflow-hidden">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-violet-400 w-14 shrink-0">Text</span>
-            <div class="flex-1 h-3 rounded bg-violet-500/20 border border-violet-400/40 flex items-center px-2 relative overflow-hidden">
-              <span id="textTrackLabel" class="text-[9px] font-medium text-violet-200 truncate">1 Caption Layer</span>
-            </div>
-          </div>
-
-          <div id="stickerTrackRow" class="h-5 rounded-lg bg-slate-900 border border-slate-800 px-2 flex items-center gap-2 overflow-hidden">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-400 w-14 shrink-0">Stickers</span>
-            <div class="flex-1 h-3 rounded bg-amber-500/20 border border-amber-400/40 flex items-center px-2 relative overflow-hidden">
-              <span id="stickerTrackLabel" class="text-[9px] font-medium text-amber-200 truncate">0 Stickers</span>
-            </div>
-          </div>
-
-          <div id="audioTrackRow" class="h-5 rounded-lg bg-slate-900 border border-slate-800 px-2 flex items-center gap-2 overflow-hidden">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-rose-400 w-14 shrink-0">Audio</span>
-            <div class="flex-1 h-3 rounded bg-rose-500/20 border border-rose-400/40 flex items-center px-2 relative overflow-hidden">
-              <span id="audioTrackLabel" class="text-[9px] font-medium text-rose-200 truncate">No music loaded</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Right Tabbed Panel: Face | Text | Stickers | Audio | Filters -->
-    <aside class="w-full lg:w-80 bg-[#0f1219] border-t lg:border-t-0 lg:border-l border-slate-800/80 flex flex-col shrink-0">
-      <div class="grid grid-cols-5 border-b border-slate-800/80 bg-[#0d1017]">
-        <button id="tabTracker" type="button" class="py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
-          <i data-lucide="scan-face" class="w-3.5 h-3.5"></i>
-          <span>Face</span>
-        </button>
-        <button id="tabText" type="button" class="py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
-          <i data-lucide="type" class="w-3.5 h-3.5"></i>
-          <span>Text</span>
-        </button>
-        <button id="tabStickers" type="button" class="py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
-          <i data-lucide="smile" class="w-3.5 h-3.5"></i>
-          <span>Stickers</span>
-        </button>
-        <button id="tabAudio" type="button" class="py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+        <button id="railAudioBtn" type="button" class="h-7 w-7 self-end mr-0.5 rounded bg-[#1c1c1e] flex items-center justify-center text-zinc-400 hover:text-white active:bg-zinc-700">
           <i data-lucide="music" class="w-3.5 h-3.5"></i>
-          <span>Audio</span>
         </button>
-        <button id="tabFilters" type="button" class="py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-cyan-400 text-cyan-300 transition">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
-          <span>Filters</span>
+
+        <button id="railTextBtn" type="button" class="h-7 w-7 self-end mr-0.5 rounded bg-[#1c1c1e] flex items-center justify-center text-zinc-400 hover:text-white active:bg-zinc-700">
+          <i data-lucide="type" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
-      <!-- Face Tracker Panel -->
-      <div id="panelTracker" class="p-4 flex-col gap-4 overflow-y-auto flex-1 hidden">
-        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
-          <div>
-            <p class="text-xs font-semibold text-white">Enable Face Tracker</p>
-            <p id="trackerCoordsText" class="text-[11px] font-mono text-emerald-400 mt-0.5">X: 480 • Y: 280</p>
-          </div>
-          <button id="trackerToggleBtn" type="button" class="w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition flex items-center justify-end" aria-label="Toggle face tracker">
-            <span class="w-5 h-5 rounded-full bg-white shadow"></span>
-          </button>
-        </div>
-
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tracked Effect</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-fx="box" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-cyan-500/15 border border-cyan-400 text-cyan-300 transition text-left">
-              [ ] Tracking Box
-            </button>
-            <button type="button" data-fx="glasses" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              🕶️ Sunglasses
-            </button>
-            <button type="button" data-fx="crown" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              👑 Crown
-            </button>
-            <button type="button" data-fx="spotlight" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              💡 Spotlight
-            </button>
-            <button type="button" data-fx="blur" class="fx-btn col-span-2 px-2.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              🫥 Privacy Face Blur
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-3.5">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fit &amp; Position</p>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Effect Scale</span>
-              <span id="fxScaleVal" class="font-mono text-cyan-400">1.0x</span>
+      <!-- Right Tracks Stack -->
+      <div class="flex-1 min-w-0 flex flex-col gap-1.5 pt-0.5 relative">
+        <!-- Video Filmstrip Row + Add (+) Button -->
+        <div class="flex items-center gap-1.5 h-11 relative">
+          <div class="flex-1 h-11 rounded-md bg-[#18181b] relative overflow-hidden">
+            <div id="trimRegionBar" class="absolute top-0 bottom-0 filmstrip border-x-[3px] border-white rounded-[4px] flex items-center px-2 overflow-hidden" style="left: 0%; width: 100%;">
+              <span id="trackName" class="text-[10px] font-medium text-white/80 truncate">Add clip</span>
             </div>
-            <input id="fxScale" type="range" min="0.5" max="1.8" step="0.05" value="1" class="w-full" />
+            <div id="playheadBar" class="absolute -top-1 -bottom-1 w-[2px] bg-white z-20 pointer-events-none" style="left: 0%;"></div>
           </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Vertical Offset</span>
-              <span id="fxOffsetYVal" class="font-mono text-cyan-400">0px</span>
-            </div>
-            <input id="fxOffsetY" type="range" min="-60" max="60" step="1" value="0" class="w-full" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Text & Captions Panel -->
-      <div id="panelText" class="p-4 flex-col gap-4 overflow-y-auto flex-1 hidden">
-        <div class="flex gap-2">
-          <input id="newTextInput" type="text" placeholder="Type a caption..." class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-          <button id="addTextBtn" type="button" class="px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-xs font-semibold text-slate-950 transition shrink-0">
-            Add
-          </button>
-        </div>
-
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Text Layers</p>
-          <div id="textLayersList" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto"></div>
-        </div>
-
-        <div id="selectedTextEditor" class="flex flex-col gap-3.5 pt-2 border-t border-slate-800/80">
-          <div>
-            <label for="editTextInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Edit Caption</label>
-            <input id="editTextInput" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400" />
-          </div>
-
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Style</p>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" data-tstyle="pill" class="tstyle-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-cyan-500/15 border border-cyan-400 text-cyan-300 transition">Caption Pill</button>
-              <button type="button" data-tstyle="outline" class="tstyle-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Bold Outline</button>
-              <button type="button" data-tstyle="glow" class="tstyle-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Neon Glow</button>
-              <button type="button" data-tstyle="minimal" class="tstyle-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Minimal</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Font Size</span>
-              <span id="textSizeVal" class="font-mono text-cyan-400">40px</span>
-            </div>
-            <input id="textSizeSlider" type="range" min="20" max="88" step="2" value="40" class="w-full" />
-          </div>
-
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Color</p>
-            <div class="flex items-center gap-2" id="textColorSwatches">
-              <button type="button" data-color="#ffffff" class="tcolor-btn w-6 h-6 rounded-full bg-white border-2 border-cyan-400 transition" aria-label="White"></button>
-              <button type="button" data-color="#22d3ee" class="tcolor-btn w-6 h-6 rounded-full bg-cyan-400 border-2 border-transparent transition" aria-label="Cyan"></button>
-              <button type="button" data-color="#facc15" class="tcolor-btn w-6 h-6 rounded-full bg-yellow-400 border-2 border-transparent transition" aria-label="Yellow"></button>
-              <button type="button" data-color="#f472b6" class="tcolor-btn w-6 h-6 rounded-full bg-pink-400 border-2 border-transparent transition" aria-label="Pink"></button>
-              <button type="button" data-color="#4ade80" class="tcolor-btn w-6 h-6 rounded-full bg-green-400 border-2 border-transparent transition" aria-label="Green"></button>
-              <button type="button" data-color="#0f172a" class="tcolor-btn w-6 h-6 rounded-full bg-slate-900 border-2 border-slate-600 transition" aria-label="Dark"></button>
-            </div>
-          </div>
-
-          <div>
-            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Quick Position</p>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" data-pos="top" class="tpos-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Top</button>
-              <button type="button" data-pos="center" class="tpos-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Center</button>
-              <button type="button" data-pos="bottom" class="tpos-btn px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Bottom</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Stickers Panel -->
-      <div id="panelStickers" class="p-4 flex-col gap-4 overflow-y-auto flex-1 hidden">
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Tap to Add Sticker</p>
-          <div id="stickerPalette" class="grid grid-cols-4 gap-2">
-            <button type="button" data-emoji="🔥" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">🔥</button>
-            <button type="button" data-emoji="✨" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">✨</button>
-            <button type="button" data-emoji="💯" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">💯</button>
-            <button type="button" data-emoji="😎" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">😎</button>
-            <button type="button" data-emoji="❤️" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">❤️</button>
-            <button type="button" data-emoji="😂" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">😂</button>
-            <button type="button" data-emoji="🎬" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">🎬</button>
-            <button type="button" data-emoji="⚡" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">⚡</button>
-            <button type="button" data-emoji="🌟" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">🌟</button>
-            <button type="button" data-emoji="🎉" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">🎉</button>
-            <button type="button" data-emoji="🚀" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">🚀</button>
-            <button type="button" data-emoji="👑" class="add-sticker-btn text-2xl py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition">👑</button>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Active Stickers</p>
-          <div id="stickersList" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto"></div>
-        </div>
-
-        <div id="selectedStickerEditor" class="hidden flex-col gap-3 pt-2 border-t border-slate-800/80">
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Sticker Size</span>
-              <span id="stickerSizeVal" class="font-mono text-cyan-400">68px</span>
-            </div>
-            <input id="stickerSizeSlider" type="range" min="28" max="150" step="2" value="68" class="w-full" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Audio & Transitions Panel -->
-      <div id="panelAudio" class="p-4 flex-col gap-4 overflow-y-auto flex-1 hidden">
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-3">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-semibold text-white">Background Music / Audio</p>
-            <button id="muteAudioBtn" type="button" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-200 border border-slate-700 transition">
-              🔊 On
-            </button>
-          </div>
-
-          <label for="audioInput" class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/50 text-xs font-semibold text-rose-200 transition">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>Upload MP3 / WAV Audio</span>
+          <label for="mediaInput" class="w-8 h-8 rounded-md bg-white text-black flex items-center justify-center cursor-pointer shrink-0 active:scale-95 transition" title="Add clip">
+            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
           </label>
-          <input id="audioInput" type="file" accept="audio/*" class="hidden" />
-
-          <div id="audioFileRow" class="hidden items-center justify-between gap-2 text-[11px] bg-slate-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800">
-            <span id="audioFileName" class="truncate text-rose-200"></span>
-            <button id="removeAudioBtn" type="button" class="text-slate-400 hover:text-rose-400 shrink-0" title="Remove audio">✕</button>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Music Volume</span>
-              <span id="audioVolVal" class="font-mono text-cyan-400">80%</span>
-            </div>
-            <input id="audioVolSlider" type="range" min="0" max="100" value="80" class="w-full" />
-          </div>
         </div>
 
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex flex-col gap-3.5">
-          <p class="text-xs font-semibold text-white">Fade Transitions</p>
+        <!-- + Add audio bar -->
+        <button id="addAudioBarBtn" type="button" class="h-7 w-full rounded bg-[#1c1c1e] hover:bg-[#252529] px-2.5 flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition truncate">
+          <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="audioTrackLabel" class="truncate">Add audio</span>
+        </button>
 
+        <!-- + Add text bar -->
+        <button id="addTextBarBtn" type="button" class="h-7 w-full rounded bg-[#1c1c1e] hover:bg-[#252529] px-2.5 flex items-center gap-1.5 text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition truncate">
+          <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0"></i>
+          <span id="textTrackLabel" class="truncate">Add text</span>
+        </button>
+
+        <!-- Hidden meta track labels kept for JS sync -->
+        <div class="hidden">
+          <div id="faceTrackRow"><span id="faceTrackLabel"></span></div>
+          <div id="stickerTrackRow"><span id="stickerTrackLabel"></span></div>
+          <div id="audioTrackRow"></div>
+          <span id="sourceLabel">Demo Clip</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CapCut Bottom Navigation Bar -->
+  <nav class="h-16 bg-[#0a0a0a] border-t border-zinc-900 px-2 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0 z-30">
+    <button id="tabEdit" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="scissors" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Edit</span>
+    </button>
+    <button id="tabAudio" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="music" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Audio</span>
+    </button>
+    <button id="tabText" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="type" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Text</span>
+    </button>
+    <button id="tabEffects" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="sparkles" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Effects</span>
+    </button>
+    <button id="tabFilters" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="palette" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Filters</span>
+    </button>
+    <button id="tabAdjust" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="sliders-horizontal" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Adjust</span>
+    </button>
+    <button id="tabStickers" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="sticker" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Stickers</span>
+    </button>
+    <button id="tabTracker" type="button" class="min-w-[58px] py-1.5 flex flex-col items-center justify-center gap-1 text-zinc-300 hover:text-white active:opacity-70 shrink-0">
+      <i data-lucide="scan-face" class="w-[19px] h-[19px] stroke-[1.6]"></i>
+      <span class="text-[10px] font-medium">Face</span>
+    </button>
+  </nav>
+
+  <!-- Slide-Up Tool Drawer (Bottom Sheet) -->
+  <div id="toolSheet" class="drawer-panel fixed inset-x-0 bottom-0 z-40 max-h-[58dvh] bg-[#161618] border-t border-zinc-800 rounded-t-2xl flex flex-col shadow-2xl transform translate-y-full pointer-events-none transition-transform duration-200 ease-out">
+    <!-- Sheet Header -->
+    <div class="h-11 px-4 border-b border-zinc-800/80 flex items-center justify-between shrink-0">
+      <button id="closeSheetBtn" type="button" class="w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-white" aria-label="Close">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <span id="sheetTitle" class="text-[13px] font-semibold text-white">Edit</span>
+      <button id="doneSheetBtn" type="button" class="w-8 h-8 flex items-center justify-center text-[#00d4da] hover:text-white" aria-label="Done">
+        <i data-lucide="check" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Edit Panel (Trim, Speed, Ratio, Source, Draft) -->
+    <div id="panelEdit" class="p-4 flex-col gap-3.5 overflow-y-auto flex-1 hidden">
+      <div class="flex flex-col gap-2">
+        <p class="text-[11px] font-medium text-zinc-400">Trim Clip</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="setInBtn" type="button" class="py-2 px-2 rounded-lg bg-[#232327] text-[11px] font-medium text-zinc-100">
+            In: <span id="trimInLabel" class="font-mono text-[#00d4da]">00:00</span>
+          </button>
+          <button id="setOutBtn" type="button" class="py-2 px-2 rounded-lg bg-[#232327] text-[11px] font-medium text-zinc-100">
+            Out: <span id="trimOutLabel" class="font-mono text-[#00d4da]">00:10</span>
+          </button>
+          <button id="resetTrimBtn" type="button" class="py-2 px-2 rounded-lg bg-[#232327] text-[11px] font-medium text-zinc-300">
+            Reset
+          </button>
+        </div>
+        <p class="text-[10px] text-zinc-500">Length: <strong id="trimLengthLabel" class="text-zinc-300 font-mono">10.0s</strong></p>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="text-[11px] font-medium text-zinc-400">Speed</p>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-speed="0.5" class="speed-btn py-2 rounded-lg font-mono text-[11px] font-semibold bg-[#232327] text-zinc-300 border border-transparent">0.5x</button>
+          <button type="button" data-speed="1" class="speed-btn py-2 rounded-lg font-mono text-[11px] font-semibold bg-white text-black border border-white">1x</button>
+          <button type="button" data-speed="1.5" class="speed-btn py-2 rounded-lg font-mono text-[11px] font-semibold bg-[#232327] text-zinc-300 border border-transparent">1.5x</button>
+          <button type="button" data-speed="2" class="speed-btn py-2 rounded-lg font-mono text-[11px] font-semibold bg-[#232327] text-zinc-300 border border-transparent">2x</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <p class="text-[11px] font-medium text-zinc-400">Aspect Ratio</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-ratio="16:9" class="ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-white text-black">16:9</button>
+          <button type="button" data-ratio="9:16" class="ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-[#232327] text-zinc-300">9:16</button>
+          <button type="button" data-ratio="1:1" class="ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-[#232327] text-zinc-300">1:1</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 pt-1 border-t border-zinc-800/80">
+        <p class="text-[11px] font-medium text-zinc-400">Source &amp; Draft</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="webcamBtn" type="button" class="py-2 rounded-lg bg-[#232327] text-[11px] font-medium text-zinc-100 inline-flex items-center justify-center gap-1">
+            <i data-lucide="video" class="w-3.5 h-3.5"></i>
+            <span id="webcamBtnLabel">Cam</span>
+          </button>
+          <button id="demoBtn" type="button" class="py-2 rounded-lg bg-[#232327] text-[11px] font-medium text-zinc-100">Demo</button>
+          <button id="loadDraftBtn" type="button" class="py-2 rounded-lg bg-[#232327] text-[11px] font-medium text-zinc-100">Load Draft</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Face Tracker Panel -->
+    <div id="panelTracker" class="p-4 flex-col gap-4 overflow-y-auto flex-1 hidden">
+      <div class="flex items-center justify-between p-3 rounded-xl bg-[#232327]">
+        <div>
+          <p class="text-xs font-semibold text-white">Face Tracker</p>
+          <p id="trackerCoordsText" class="text-[11px] font-mono text-zinc-400 mt-0.5">X: 480 • Y: 280</p>
+        </div>
+        <button id="trackerToggleBtn" type="button" class="w-11 h-6 rounded-full bg-[#00d4da] p-0.5 transition flex items-center justify-end" aria-label="Toggle face tracker">
+          <span class="w-5 h-5 rounded-full bg-white shadow"></span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-fx="box" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-[#00d4da]/15 border border-[#00d4da] text-[#00d4da] text-left">[ ] Tracking Box</button>
+        <button type="button" data-fx="glasses" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-[#232327] border border-transparent text-zinc-200 text-left">🕶️ Sunglasses</button>
+        <button type="button" data-fx="crown" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-[#232327] border border-transparent text-zinc-200 text-left">👑 Crown</button>
+        <button type="button" data-fx="spotlight" class="fx-btn px-2.5 py-2.5 rounded-lg text-xs font-medium bg-[#232327] border border-transparent text-zinc-200 text-left">💡 Spotlight</button>
+        <button type="button" data-fx="blur" class="fx-btn col-span-2 px-2.5 py-2.5 rounded-lg text-xs font-medium bg-[#232327] border border-transparent text-zinc-200 text-left">🫥 Privacy Face Blur</button>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-zinc-300">Effect Scale</span>
+            <span id="fxScaleVal" class="font-mono text-zinc-400">1.0x</span>
+          </div>
+          <input id="fxScale" type="range" min="0.5" max="1.8" step="0.05" value="1" class="w-full" />
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-zinc-300">Vertical Offset</span>
+            <span id="fxOffsetYVal" class="font-mono text-zinc-400">0px</span>
+          </div>
+          <input id="fxOffsetY" type="range" min="-60" max="60" step="1" value="0" class="w-full" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Text & Captions Panel (CapCut mobile style) -->
+    <div id="panelText" class="p-3.5 flex-col gap-3 overflow-y-auto flex-1 hidden">
+      <div class="flex items-center gap-2">
+        <input id="newTextInput" type="text" placeholder="Enter text" class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#232327] border border-transparent text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-[#00d4da]" />
+        <button id="addTextBtn" type="button" class="px-3.5 py-2 rounded-lg bg-[#00d4da] text-xs font-bold text-black shrink-0">Add</button>
+      </div>
+
+      <!-- CapCut Text Sub-tabs -->
+      <div class="flex items-center gap-4 border-b border-zinc-800 text-xs font-medium overflow-x-auto no-scrollbar">
+        <button type="button" data-tsub="templates" class="tsub-btn pb-2 border-b-2 border-[#00d4da] text-white shrink-0">Templates</button>
+        <button type="button" data-tsub="styles" class="tsub-btn pb-2 border-b-2 border-transparent text-zinc-400 shrink-0">Styles</button>
+        <button type="button" data-tsub="layers" class="tsub-btn pb-2 border-b-2 border-transparent text-zinc-400 shrink-0">Layers</button>
+      </div>
+
+      <!-- Text Templates Sub-panel -->
+      <div id="textSubTemplates" class="grid grid-cols-3 gap-2">
+        <button type="button" data-ttpl="title" class="ttpl-btn py-3 px-2 rounded-lg bg-[#232327] text-white font-extrabold text-[12px] tracking-tight">TITLE</button>
+        <button type="button" data-ttpl="viral" class="ttpl-btn py-3 px-2 rounded-lg bg-[#232327] text-yellow-400 font-bold text-[12px]">Viral Reel</button>
+        <button type="button" data-ttpl="neon" class="ttpl-btn py-3 px-2 rounded-lg bg-[#232327] text-[#00d4da] font-bold text-[12px] drop-shadow-[0_0_6px_#00d4da]">NEON</button>
+        <button type="button" data-ttpl="pill" class="ttpl-btn py-3 px-2 rounded-lg bg-[#232327]"><span class="px-2 py-0.5 rounded bg-white text-black text-[10px] font-bold">SUBTITLE</span></button>
+        <button type="button" data-ttpl="pink" class="ttpl-btn py-3 px-2 rounded-lg bg-[#232327] text-pink-400 font-bold text-[12px]">Glow Pop</button>
+        <button type="button" data-ttpl="clean" class="ttpl-btn py-3 px-2 rounded-lg bg-[#232327] text-zinc-200 font-normal text-[12px]">Minimal</button>
+      </div>
+
+      <!-- Text Styles Sub-panel -->
+      <div id="textSubStyles" class="hidden flex-col gap-3">
+        <input id="editTextInput" type="text" placeholder="Edit selected caption..." class="w-full px-3 py-2 rounded-lg bg-[#232327] border border-transparent text-xs text-white focus:outline-none focus:border-[#00d4da]" />
+        <div class="grid grid-cols-4 gap-1.5">
+          <button type="button" data-tstyle="pill" class="tstyle-btn py-1.5 rounded-lg text-[10px] font-medium bg-[#00d4da]/15 border border-[#00d4da] text-[#00d4da]">Pill</button>
+          <button type="button" data-tstyle="outline" class="tstyle-btn py-1.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-300">Outline</button>
+          <button type="button" data-tstyle="glow" class="tstyle-btn py-1.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-300">Glow</button>
+          <button type="button" data-tstyle="minimal" class="tstyle-btn py-1.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-300">Plain</button>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-zinc-300">Size</span><span id="textSizeVal" class="font-mono text-zinc-400">40px</span></div>
+          <input id="textSizeSlider" type="range" min="20" max="88" step="2" value="40" class="w-full" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2" id="textColorSwatches">
+            <button type="button" data-color="#ffffff" class="tcolor-btn w-6 h-6 rounded-full bg-white border-2 border-[#00d4da]" aria-label="White"></button>
+            <button type="button" data-color="#22d3ee" class="tcolor-btn w-6 h-6 rounded-full bg-cyan-400 border-2 border-transparent" aria-label="Cyan"></button>
+            <button type="button" data-color="#facc15" class="tcolor-btn w-6 h-6 rounded-full bg-yellow-400 border-2 border-transparent" aria-label="Yellow"></button>
+            <button type="button" data-color="#f472b6" class="tcolor-btn w-6 h-6 rounded-full bg-pink-400 border-2 border-transparent" aria-label="Pink"></button>
+            <button type="button" data-color="#4ade80" class="tcolor-btn w-6 h-6 rounded-full bg-green-400 border-2 border-transparent" aria-label="Green"></button>
+            <button type="button" data-color="#0f172a" class="tcolor-btn w-6 h-6 rounded-full bg-zinc-900 border-2 border-zinc-600" aria-label="Dark"></button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-pos="top" class="tpos-btn px-2 py-1 rounded bg-[#232327] text-[10px] text-zinc-200">Top</button>
+            <button type="button" data-pos="center" class="tpos-btn px-2 py-1 rounded bg-[#232327] text-[10px] text-zinc-200">Mid</button>
+            <button type="button" data-pos="bottom" class="tpos-btn px-2 py-1 rounded bg-[#232327] text-[10px] text-zinc-200">Bot</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Text Layers Sub-panel -->
+      <div id="textSubLayers" class="hidden flex-col gap-2">
+        <div id="selectedTextEditor" class="flex flex-col gap-2">
+          <div id="textLayersList" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stickers Panel -->
+    <div id="panelStickers" class="p-4 flex-col gap-3.5 overflow-y-auto flex-1 hidden">
+      <div id="stickerPalette" class="grid grid-cols-6 gap-2">
+        <button type="button" data-emoji="🔥" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">🔥</button>
+        <button type="button" data-emoji="✨" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">✨</button>
+        <button type="button" data-emoji="💯" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">💯</button>
+        <button type="button" data-emoji="😎" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">😎</button>
+        <button type="button" data-emoji="❤️" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">❤️</button>
+        <button type="button" data-emoji="😂" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">😂</button>
+        <button type="button" data-emoji="🎬" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">🎬</button>
+        <button type="button" data-emoji="⚡" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">⚡</button>
+        <button type="button" data-emoji="🌟" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">🌟</button>
+        <button type="button" data-emoji="🎉" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">🎉</button>
+        <button type="button" data-emoji="🚀" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">🚀</button>
+        <button type="button" data-emoji="👑" class="add-sticker-btn text-2xl py-2 rounded-xl bg-[#232327] active:scale-95">👑</button>
+      </div>
+      <div id="stickersList" class="flex flex-col gap-1.5 max-h-24 overflow-y-auto"></div>
+      <div id="selectedStickerEditor" class="hidden flex-col gap-2 pt-2 border-t border-zinc-800">
+        <div class="flex justify-between text-xs">
+          <span class="text-zinc-300">Sticker Size</span>
+          <span id="stickerSizeVal" class="font-mono text-zinc-400">68px</span>
+        </div>
+        <input id="stickerSizeSlider" type="range" min="28" max="150" step="2" value="68" class="w-full" />
+      </div>
+    </div>
+
+    <!-- Audio Panel (Upload + Voiceover + Bollywood/Phonk Beats) -->
+    <div id="panelAudio" class="p-3.5 flex-col gap-3 overflow-y-auto flex-1 hidden">
+      <div class="grid grid-cols-2 gap-2">
+        <label for="audioInput" class="cursor-pointer flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg bg-[#232327] hover:bg-zinc-700 text-xs font-semibold text-white">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-[#00d4da]"></i>
+          <span>Upload Song</span>
+        </label>
+        <input id="audioInput" type="file" accept="audio/*" class="hidden" />
+        <button id="voiceoverBtn" type="button" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-xs font-semibold text-rose-200 transition">
+          <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+          <span id="voiceoverBtnLabel">Voiceover</span>
+        </button>
+      </div>
+
+      <div id="audioFileRow" class="hidden items-center justify-between gap-2 text-[11px] bg-[#232327] px-3 py-2 rounded-lg">
+        <span id="audioFileName" class="truncate text-zinc-100"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="muteAudioBtn" type="button" class="px-2 py-0.5 rounded bg-zinc-700 text-[10px] font-medium text-zinc-100">🔊 On</button>
+          <button id="removeAudioBtn" type="button" class="text-zinc-400 hover:text-rose-400">✕</button>
+        </div>
+      </div>
+
+      <!-- Built-in Beats Library -->
+      <div class="flex flex-col gap-2 pt-1 border-t border-zinc-800/80">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-zinc-300">Built-in Beats (Free)</span>
+          <span class="text-[10px] text-zinc-500">Tap to load</span>
+        </div>
+
+        <p class="text-[10px] font-medium uppercase tracking-wider text-amber-400/90">Bollywood Vibes</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-beat="desi_dhol" class="beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 text-[10px] font-medium text-zinc-100 text-center">🥁 Desi Dhol</button>
+          <button type="button" data-beat="romantic" class="beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 text-[10px] font-medium text-zinc-100 text-center">🎹 Romantic</button>
+          <button type="button" data-beat="festive" class="beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 text-[10px] font-medium text-zinc-100 text-center">🎶 Festive</button>
+        </div>
+
+        <p class="text-[10px] font-medium uppercase tracking-wider text-[#00d4da] mt-1">Phonk Beats</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-beat="drift_phonk" class="beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 text-[10px] font-medium text-zinc-100 text-center">🔥 Drift 808</button>
+          <button type="button" data-beat="dark_cowbell" class="beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 text-[10px] font-medium text-zinc-100 text-center">🔔 Cowbell</button>
+          <button type="button" data-beat="bass_boost" class="beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 text-[10px] font-medium text-zinc-100 text-center">⚡ Fast Bass</button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5 pt-1 border-t border-zinc-800/80">
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-zinc-300">Volume</span>
+            <span id="audioVolVal" class="font-mono text-zinc-400">80%</span>
+          </div>
+          <input id="audioVolSlider" type="range" min="0" max="100" value="80" class="w-full" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Fade In (Start)</span>
-              <span id="fadeInVal" class="font-mono text-cyan-400">0.5s</span>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-300">Fade In</span>
+              <span id="fadeInVal" class="font-mono text-zinc-400">0.5s</span>
             </div>
             <input id="fadeInSlider" type="range" min="0" max="2" step="0.1" value="0.5" class="w-full" />
           </div>
-
           <div>
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-slate-300">Fade Out (End)</span>
-              <span id="fadeOutVal" class="font-mono text-cyan-400">0.5s</span>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-300">Fade Out</span>
+              <span id="fadeOutVal" class="font-mono text-zinc-400">0.5s</span>
             </div>
             <input id="fadeOutSlider" type="range" min="0" max="2" step="0.1" value="0.5" class="w-full" />
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Step 7: Filters & Cinema FX Panel (Active by default) -->
-      <div id="panelFilters" class="p-4 flex flex-col gap-4 overflow-y-auto flex-1">
-        <!-- New Special FX Toggles -->
-        <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-cyan-400 mb-2">CapCut FX (Toggle On/Off)</p>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-sfx="vignette" class="sfx-btn px-2.5 py-2 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              🌑 Vignette
-            </button>
-            <button type="button" data-sfx="glitch" class="sfx-btn px-2.5 py-2 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              📺 RGB Glitch
-            </button>
-            <button type="button" data-sfx="letterbox" class="sfx-btn px-2.5 py-2 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              🎞️ Cinema Bars
-            </button>
-            <button type="button" data-sfx="zoomPulse" class="sfx-btn px-2.5 py-2 rounded-lg text-[11px] font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition text-left">
-              🔍 Zoom Pulse
-            </button>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between -mb-2 pt-2 border-t border-slate-800/80">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">One-Tap Presets</p>
-          <button id="resetBtn" type="button" class="text-[11px] font-medium text-slate-400 hover:text-cyan-400 transition">
-            Reset all
-          </button>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2" id="presetsGrid">
-          <button type="button" data-preset="normal" class="preset-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-cyan-500/15 border border-cyan-400 text-cyan-300 transition">Normal</button>
-          <button type="button" data-preset="vivid" class="preset-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Vivid</button>
-          <button type="button" data-preset="warm" class="preset-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Warm</button>
-          <button type="button" data-preset="cool" class="preset-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Cool</button>
-          <button type="button" data-preset="bw" class="preset-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">B&amp;W</button>
-          <button type="button" data-preset="vintage" class="preset-btn px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">Vintage</button>
-        </div>
-
-        <div class="flex flex-col gap-3">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Adjustments</p>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300">Brightness</span>
-              <span id="brightnessVal" class="font-mono text-cyan-400">100%</span>
-            </div>
-            <input id="brightness" type="range" min="30" max="200" value="100" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300">Contrast</span>
-              <span id="contrastVal" class="font-mono text-cyan-400">100%</span>
-            </div>
-            <input id="contrast" type="range" min="40" max="200" value="100" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300">Saturation</span>
-              <span id="saturationVal" class="font-mono text-cyan-400">100%</span>
-            </div>
-            <input id="saturation" type="range" min="0" max="220" value="100" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300">Blur</span>
-              <span id="blurVal" class="font-mono text-cyan-400">0px</span>
-            </div>
-            <input id="blur" type="range" min="0" max="12" step="0.5" value="0" class="w-full" />
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-slate-300">Hue Shift</span>
-              <span id="hueVal" class="font-mono text-cyan-400">0°</span>
-            </div>
-            <input id="hue" type="range" min="0" max="360" value="0" class="w-full" />
-          </div>
-        </div>
+    <!-- Video Effects Panel (12 CapCut FX) -->
+    <div id="panelEffects" class="p-4 flex-col gap-3 overflow-y-auto flex-1 hidden">
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-sfx="vignette" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Vignette</button>
+        <button type="button" data-sfx="glitch" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">RGB Glitch</button>
+        <button type="button" data-sfx="letterbox" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Cinema Bars</button>
+        <button type="button" data-sfx="zoomPulse" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Zoom Pulse</button>
+        <button type="button" data-sfx="vhs" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">VHS Retro</button>
+        <button type="button" data-sfx="grain" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Film Grain</button>
+        <button type="button" data-sfx="shake" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Shake</button>
+        <button type="button" data-sfx="neon" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Neon Edge</button>
+        <button type="button" data-sfx="mirror" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Mirror Flip</button>
+        <button type="button" data-sfx="flash" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Flash Beat</button>
+        <button type="button" data-sfx="warmGlow" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Warm Glow</button>
+        <button type="button" data-sfx="negative" class="sfx-btn py-2.5 px-2 rounded-lg text-[11px] font-medium bg-[#232327] border border-transparent text-zinc-200 text-center">Negative</button>
       </div>
-    </aside>
-  </main>
+    </div>
 
-  <video id="sourceVideo" playsinline loop muted class="hidden"></video>
+    <!-- Filters Panel (10 presets) -->
+    <div id="panelFilters" class="p-4 flex-col gap-3 overflow-y-auto flex-1 hidden">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium text-zinc-400">Presets</span>
+        <button id="resetBtn" type="button" class="text-[11px] text-[#00d4da]">Reset all</button>
+      </div>
+      <div class="grid grid-cols-5 gap-1.5" id="presetsGrid">
+        <button type="button" data-preset="normal" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#00d4da]/15 border border-[#00d4da] text-[#00d4da]">Normal</button>
+        <button type="button" data-preset="vivid" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Vivid</button>
+        <button type="button" data-preset="warm" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Warm</button>
+        <button type="button" data-preset="cool" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Cool</button>
+        <button type="button" data-preset="bw" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">B&amp;W</button>
+        <button type="button" data-preset="vintage" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Vintage</button>
+        <button type="button" data-preset="moody" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Moody</button>
+        <button type="button" data-preset="golden" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Golden</button>
+        <button type="button" data-preset="cyber" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Cyber</button>
+        <button type="button" data-preset="fade" class="preset-btn py-2.5 rounded-lg text-[10px] font-medium bg-[#232327] border border-transparent text-zinc-200">Fade</button>
+      </div>
+    </div>
+
+    <!-- Adjust Panel (Sliders) -->
+    <div id="panelAdjust" class="p-4 flex-col gap-3 overflow-y-auto flex-1 hidden">
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span class="text-zinc-300">Brightness</span><span id="brightnessVal" class="font-mono text-zinc-400">100%</span></div>
+        <input id="brightness" type="range" min="30" max="200" value="100" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span class="text-zinc-300">Contrast</span><span id="contrastVal" class="font-mono text-zinc-400">100%</span></div>
+        <input id="contrast" type="range" min="40" max="200" value="100" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span class="text-zinc-300">Saturation</span><span id="saturationVal" class="font-mono text-zinc-400">100%</span></div>
+        <input id="saturation" type="range" min="0" max="220" value="100" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span class="text-zinc-300">Blur</span><span id="blurVal" class="font-mono text-zinc-400">0px</span></div>
+        <input id="blur" type="range" min="0" max="12" step="0.5" value="0" class="w-full" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs mb-1"><span class="text-zinc-300">Hue Shift</span><span id="hueVal" class="font-mono text-zinc-400">0°</span></div>
+        <input id="hue" type="range" min="0" max="360" value="0" class="w-full" />
+      </div>
+    </div>
+  </div>
+
+  <video id="sourceVideo"  playsinline loop muted class="hidden"></video>
   <audio id="bgAudio" loop class="hidden"></audio>
 
-  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-800 border border-cyan-500/40 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
-    Frame saved!
+  <div id="toast" class="fixed top-14 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 text-xs font-medium text-white shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Saved!
   </div>
 
   <script>
@@ -592,7 +667,15 @@
         vignette: false,
         glitch: false,
         letterbox: false,
-        zoomPulse: false
+        zoomPulse: false,
+        vhs: false,
+        grain: false,
+        shake: false,
+        mirror: false,
+        flash: false,
+        neon: false,
+        warmGlow: false,
+        negative: false
       },
       uploadedImage: null,
       videoUrl: null,
@@ -603,7 +686,7 @@
       fadeInSec: 0.5,
       fadeOutSec: 0.5,
       tracker: {
-        enabled: true,
+        enabled: false,
         fx: 'box',
         scale: 1.0,
         offsetY: 0,
@@ -622,7 +705,8 @@
       dragging: null,
       dragOffsetX: 0,
       dragOffsetY: 0,
-      textLayers: [
+      textLayers: [],
+      _unusedText: [
         {
           id: 1,
           text: 'My First Edit!',
@@ -641,12 +725,16 @@
     };
 
     const PRESETS = {
-      normal:  { label: 'Normal',  brightness: 100, contrast: 100, saturation: 100, blur: 0, hue: 0,   grayscale: 0,   sepia: 0 },
-      vivid:   { label: 'Vivid',   brightness: 108, contrast: 120, saturation: 145, blur: 0, hue: 0,   grayscale: 0,   sepia: 0 },
-      warm:    { label: 'Warm',    brightness: 106, contrast: 108, saturation: 125, blur: 0, hue: 350, grayscale: 0,   sepia: 28 },
-      cool:    { label: 'Cool',    brightness: 102, contrast: 112, saturation: 95,  blur: 0, hue: 195, grayscale: 0,   sepia: 0 },
-      bw:      { label: 'B&W',     brightness: 105, contrast: 128, saturation: 0,   blur: 0, hue: 0,   grayscale: 100, sepia: 0 },
-      vintage: { label: 'Vintage', brightness: 96,  contrast: 92,  saturation: 78,  blur: 0, hue: 0,   grayscale: 0,   sepia: 60 }
+      normal:  { label: 'Normal',  brightness: 100, contrast: 100, saturation: 100, blur: 0, hue: 0 },
+      vivid:   { label: 'Vivid',   brightness: 108, contrast: 120, saturation: 145, blur: 0, hue: 0 },
+      warm:    { label: 'Warm',    brightness: 105, contrast: 106, saturation: 118, blur: 0, hue: 14 },
+      cool:    { label: 'Cool',    brightness: 100, contrast: 110, saturation: 92,  blur: 0, hue: 205 },
+      bw:      { label: 'B&W',     brightness: 104, contrast: 128, saturation: 0,   blur: 0, hue: 0 },
+      vintage: { label: 'Vintage', brightness: 95,  contrast: 92,  saturation: 72,  blur: 0.4, hue: 28 },
+      moody:   { label: 'Moody',   brightness: 88,  contrast: 132, saturation: 80,  blur: 0, hue: 195 },
+      golden:  { label: 'Golden',  brightness: 110, contrast: 112, saturation: 135, blur: 0, hue: 22 },
+      cyber:   { label: 'Cyber',   brightness: 102, contrast: 128, saturation: 165, blur: 0, hue: 290 },
+      fade:    { label: 'Fade',    brightness: 112, contrast: 84,  saturation: 82,  blur: 0.2, hue: 0 }
     };
 
     const FX_LABELS = {
@@ -1132,27 +1220,39 @@
       document.querySelectorAll('.ratio-btn').forEach(btn => {
         const active = btn.dataset.ratio === ratioKey;
         btn.className = active
-          ? 'ratio-btn px-2 py-1 rounded text-[11px] font-medium bg-cyan-500 text-slate-950 transition'
-          : 'ratio-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white transition';
+          ? 'ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-white text-black transition'
+          : 'ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-[#232327] text-zinc-300 transition';
       });
     }
 
     function switchTab(tab) {
+      const sheet = document.getElementById('toolSheet');
+      const titleEl = document.getElementById('sheetTitle');
       const map = [
-        { key: 'tracker',  btn: tabTracker,  panel: panelTracker },
-        { key: 'text',     btn: tabText,     panel: panelText },
-        { key: 'stickers', btn: tabStickers, panel: panelStickers },
-        { key: 'audio',    btn: tabAudio,    panel: panelAudio },
-        { key: 'filters',  btn: tabFilters,  panel: panelFilters }
+        { key: 'edit',     title: 'Edit',         btn: document.getElementById('tabEdit'),    panel: document.getElementById('panelEdit') },
+        { key: 'audio',    title: 'Audio',        btn: tabAudio,                                panel: panelAudio },
+        { key: 'text',     title: 'Text',         btn: tabText,                                 panel: panelText },
+        { key: 'effects',  title: 'Effects',      btn: document.getElementById('tabEffects'), panel: document.getElementById('panelEffects') },
+        { key: 'filters',  title: 'Filters',      btn: tabFilters,                              panel: panelFilters },
+        { key: 'adjust',   title: 'Adjust',       btn: document.getElementById('tabAdjust'),  panel: document.getElementById('panelAdjust') },
+        { key: 'tracker',  title: 'Face Tracker', btn: tabTracker,                              panel: panelTracker },
+        { key: 'stickers', title: 'Stickers',     btn: tabStickers,                             panel: panelStickers }
       ];
+      if (!tab) {
+        if (sheet) sheet.classList.remove('sheet-open');
+        map.forEach(item => { if (item.btn) item.btn.classList.remove('tool-active'); });
+        return;
+      }
       map.forEach(item => {
         const active = item.key === tab;
-        item.panel.classList.toggle('hidden', !active);
-        item.panel.classList.toggle('flex', active);
-        item.btn.className = active
-          ? 'py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-cyan-400 text-cyan-300 transition'
-          : 'py-2.5 text-[10px] font-semibold flex flex-col items-center justify-center gap-0.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition';
+        if (item.panel) {
+          item.panel.classList.toggle('hidden', !active);
+          item.panel.classList.toggle('flex', active);
+        }
+        if (item.btn) item.btn.classList.toggle('tool-active', active);
+        if (active && titleEl) titleEl.textContent = item.title;
       });
+      if (sheet) sheet.classList.add('sheet-open');
     }
 
     function drawCover(targetCtx, media, mw, mh, cw, ch) {
@@ -1490,6 +1590,71 @@
         ctx.restore();
       }
 
+      if (state.sfx.vhs) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1.5);
+        ctx.fillStyle = 'rgba(255,80,120,0.06)';
+        ctx.fillRect(0, 0, w, h);
+        const scanY = (now * 0.14) % h;
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(0, scanY, w, 3);
+        ctx.restore();
+      }
+
+      if (state.sfx.grain) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.10)';
+        for (let i = 0; i < 140; i++) {
+          const gx = ((Math.sin(now * 0.013 + i * 78.233) * 43758.5453) % 1 + 1) % 1 * w;
+          const gy = ((Math.sin(now * 0.017 + i * 19.19) * 19191.123) % 1 + 1) % 1 * h;
+          ctx.fillRect(gx, gy, 2, 2);
+        }
+        ctx.restore();
+      }
+
+      if (state.sfx.neon) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.28;
+        ctx.drawImage(offscreen, -5, 0);
+        ctx.globalAlpha = 0.22;
+        ctx.fillStyle = 'rgba(0,212,218,0.25)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(236,72,153,0.18)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      if (state.sfx.warmGlow) {
+        ctx.save();
+        const wg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.1, w / 2, h / 2, Math.max(w, h) * 0.7);
+        wg.addColorStop(0, 'rgba(255,190,90,0.26)');
+        wg.addColorStop(1, 'rgba(255,120,40,0.06)');
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = wg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      if (state.sfx.flash) {
+        const pulse = Math.pow(Math.max(0, Math.sin(now * 0.006)), 8);
+        if (pulse > 0.05) {
+          ctx.save();
+          ctx.fillStyle = `rgba(255,255,255,${(pulse * 0.45).toFixed(3)})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      if (state.sfx.negative) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'difference';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
       if (state.sfx.letterbox) {
         const barH = Math.round(h * 0.11);
         ctx.save();
@@ -1808,13 +1973,22 @@
       } else if (state.mode === 'image' && state.uploadedImage) {
         drawCover(offCtx, state.uploadedImage, state.uploadedImage.naturalWidth, state.uploadedImage.naturalHeight, offscreen.width, offscreen.height);
       } else {
-        demoFace = drawDemoScene(offCtx, state.demoTime, offscreen.width, offscreen.height);
+        offCtx.fillStyle = "#000000"; offCtx.fillRect(0, 0, offscreen.width, offscreen.height); demoFace = null;
       }
 
       ctx.save();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Step 7: Optional Zoom Pulse transform
+      // CapCut Camera Shake + Mirror Split + Zoom Pulse transforms
+      if (state.sfx.shake) {
+        const sx = Math.sin(now * 0.042) * 8;
+        const sy = Math.cos(now * 0.051) * 5;
+        ctx.translate(sx, sy);
+      }
+      if (state.sfx.mirror) {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
       if (state.sfx.zoomPulse) {
         const zoom = 1.06 + Math.sin(now * 0.0045) * 0.055;
         ctx.translate(canvas.width / 2, canvas.height / 2);
@@ -2196,7 +2370,7 @@
     resetBtn.addEventListener('click', () => {
       state.preset = 'normal';
       state.filters = { brightness: 100, contrast: 100, saturation: 100, blur: 0, hue: 0, grayscale: 0, sepia: 0 };
-      state.sfx = { vignette: false, glitch: false, letterbox: false, zoomPulse: false };
+      state.sfx = { vignette: false, glitch: false, letterbox: false, zoomPulse: false, vhs: false, grain: false, shake: false, mirror: false, flash: false, neon: false, warmGlow: false, negative: false };
       syncFilterUI();
       syncSfxUI();
       showToast('Filters & FX reset');
@@ -2373,8 +2547,8 @@
           document.querySelectorAll('.ratio-btn').forEach(btn => {
             const active = btn.dataset.ratio === state.ratio;
             btn.className = active
-              ? 'ratio-btn px-2 py-1 rounded text-[11px] font-medium bg-cyan-500 text-slate-950 transition'
-              : 'ratio-btn px-2 py-1 rounded text-[11px] font-medium text-slate-400 hover:text-white transition';
+              ? 'ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-white text-black transition'
+              : 'ratio-btn py-2 rounded-lg text-[11px] font-semibold bg-[#232327] text-zinc-300 transition';
           });
         }
         if (typeof snap.speed === 'number') state.speed = snap.speed;
@@ -2613,6 +2787,324 @@
       }
       showToast('App added to your device!');
     });
+
+
+    // CapCut UI shell bindings
+    const tabEditBtn = document.getElementById('tabEdit');
+    const closeSheetBtn = document.getElementById('closeSheetBtn');
+    const doneSheetBtn = document.getElementById('doneSheetBtn');
+    const addAudioBarBtn = document.getElementById('addAudioBarBtn');
+    const addTextBarBtn = document.getElementById('addTextBarBtn');
+    const railAudioBtn = document.getElementById('railAudioBtn');
+    const railTextBtn = document.getElementById('railTextBtn');
+    const quickMuteBtn = document.getElementById('quickMuteBtn');
+    const quickMuteIcon = document.getElementById('quickMuteIcon');
+    const topCloseBtn = document.getElementById('topCloseBtn');
+    const ratioCycleBtn = document.getElementById('ratioCycleBtn');
+    const ratioCycleLabel = document.getElementById('ratioCycleLabel');
+    const resBtn = document.getElementById('resBtn');
+    const resLabel = document.getElementById('resLabel');
+
+    if (tabEditBtn) tabEditBtn.addEventListener('click', () => switchTab('edit'));
+    if (closeSheetBtn) closeSheetBtn.addEventListener('click', () => switchTab(null));
+    if (doneSheetBtn) doneSheetBtn.addEventListener('click', () => switchTab(null));
+    if (addAudioBarBtn) addAudioBarBtn.addEventListener('click', () => switchTab('audio'));
+    if (addTextBarBtn) addTextBarBtn.addEventListener('click', () => switchTab('text'));
+    if (railAudioBtn) railAudioBtn.addEventListener('click', () => switchTab('audio'));
+    if (railTextBtn) railTextBtn.addEventListener('click', () => switchTab('text'));
+    if (topCloseBtn) topCloseBtn.addEventListener('click', () => {
+      if (demoBtn) demoBtn.click();
+      showToast('Back to Demo');
+    });
+    if (quickMuteBtn) quickMuteBtn.addEventListener('click', () => {
+      if (muteAudioBtn) muteAudioBtn.click();
+      if (quickMuteIcon) {
+        const isMuted = muteAudioBtn && muteAudioBtn.textContent.includes('Off');
+        quickMuteIcon.setAttribute('data-lucide', isMuted ? 'volume-x' : 'volume-2');
+        if (window.lucide) lucide.createIcons();
+      }
+    });
+    const ratioCycleOrder = ['9:16', '16:9', '1:1'];
+    if (ratioCycleBtn) ratioCycleBtn.addEventListener('click', () => {
+      const cur = ratioCycleLabel ? ratioCycleLabel.textContent.trim() : '16:9';
+      const next = ratioCycleOrder[(ratioCycleOrder.indexOf(cur) + 1) % ratioCycleOrder.length];
+      applyAspectRatio(next);
+      if (ratioCycleLabel) ratioCycleLabel.textContent = next;
+      showToast('Ratio: ' + next);
+    });
+    const resOrder = ['1080P', '720P'];
+    if (resBtn) resBtn.addEventListener('click', () => {
+      if (!resLabel) return;
+      const next = resOrder[(resOrder.indexOf(resLabel.textContent.trim()) + 1) % resOrder.length];
+      resLabel.textContent = next;
+      showToast('Export quality: ' + next);
+    });
+    document.querySelectorAll('.ratio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (ratioCycleLabel) ratioCycleLabel.textContent = btn.dataset.ratio;
+      });
+    });
+
+    // Keep sheet closed on initial load for pure CapCut screen
+
+    const tabEffectsBtn = document.getElementById('tabEffects');
+    const tabAdjustBtn = document.getElementById('tabAdjust');
+    if (tabEffectsBtn) tabEffectsBtn.addEventListener('click', () => switchTab('effects'));
+    if (tabAdjustBtn) tabAdjustBtn.addEventListener('click', () => switchTab('adjust'));
+
+    // CapCut Text sub-tabs (Templates | Styles | Layers)
+    document.querySelectorAll('.tsub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tsub;
+        document.querySelectorAll('.tsub-btn').forEach(b => {
+          const act = b.dataset.tsub === target;
+          b.className = act
+            ? 'tsub-btn pb-2 border-b-2 border-[#00d4da] text-white shrink-0'
+            : 'tsub-btn pb-2 border-b-2 border-transparent text-zinc-400 shrink-0';
+        });
+        const mapSub = {
+          templates: document.getElementById('textSubTemplates'),
+          styles: document.getElementById('textSubStyles'),
+          layers: document.getElementById('textSubLayers')
+        };
+        Object.keys(mapSub).forEach(k => {
+          const el = mapSub[k];
+          if (!el) return;
+          el.classList.toggle('hidden', k !== target);
+          if (k === 'templates') el.classList.toggle('grid', k === target);
+          else el.classList.toggle('flex', k === target);
+        });
+      });
+    });
+
+    // One-tap Text Templates
+    const tplMap = {
+      title: { style: 'outline', color: '#ffffff', size: 52 },
+      viral: { style: 'pill', color: '#facc15', size: 44 },
+      neon:  { style: 'glow', color: '#22d3ee', size: 48 },
+      pill:  { style: 'pill', color: '#ffffff', size: 36 },
+      pink:  { style: 'glow', color: '#f472b6', size: 44 },
+      clean: { style: 'minimal', color: '#ffffff', size: 34 }
+    };
+    document.querySelectorAll('.ttpl-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tpl = tplMap[btn.dataset.ttpl];
+        if (!tpl) return;
+        const active = getSelectedTextLayer();
+        if (active) {
+          active.style = tpl.style;
+          active.color = tpl.color;
+          active.size = tpl.size;
+          pushHistory();
+          syncTextUI();
+          showToast('Template applied');
+        } else {
+          showToast('Add text first');
+        }
+      });
+    });
+
+    // Hide "+ Add video" overlay as soon as user imports video/image/webcam
+    function syncEmptyPrompt() {
+      const el = document.getElementById('emptyMediaPrompt');
+      if (!el) return;
+      el.classList.toggle('hidden', state.mode !== 'demo');
+    }
+    const origMediaChange = mediaInput;
+    origMediaChange.addEventListener('change', () => setTimeout(syncEmptyPrompt, 150));
+    if (webcamBtn) webcamBtn.addEventListener('click', () => setTimeout(syncEmptyPrompt, 350));
+    if (demoBtn) demoBtn.addEventListener('click', () => setTimeout(syncEmptyPrompt, 100));
+    if (topCloseBtn) topCloseBtn.addEventListener('click', () => setTimeout(syncEmptyPrompt, 100));
+    syncEmptyPrompt();
+
+    // --- Built-in Copyright-Free Bollywood & Phonk WAV Beat Synthesizer ---
+    function encodeWavMono(samples, sampleRate) {
+      const buffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function synthesizeBeat(type) {
+      const sr = 22050;
+      const meta = {
+        desi_dhol:    { label: 'Desi Dhol Beat',     bpm: 112, bars: 2 },
+        romantic:     { label: 'Soft Romantic',      bpm: 84,  bars: 2 },
+        festive:      { label: 'Festive Tabla',      bpm: 126, bars: 2 },
+        drift_phonk:  { label: 'Drift Phonk 808',    bpm: 138, bars: 2 },
+        dark_cowbell: { label: 'Dark Cowbell Phonk', bpm: 130, bars: 2 },
+        bass_boost:   { label: 'Fast Bass Phonk',    bpm: 145, bars: 2 }
+      }[type];
+      if (!meta) return null;
+      const stepSec = 60 / meta.bpm / 4;
+      const totalSteps = meta.bars * 16;
+      const dur = totalSteps * stepSec;
+      const len = Math.floor(sr * dur);
+      const out = new Float32Array(len);
+
+      const addKick = (t0, f0, f1, decay, gain) => {
+        const start = Math.floor(t0 * sr);
+        const count = Math.floor(decay * sr);
+        let phase = 0;
+        for (let i = 0; i < count && start + i < len; i++) {
+          const dt = i / sr;
+          const env = Math.exp(-dt * (6 / decay));
+          const freq = f1 + (f0 - f1) * Math.exp(-dt * 24);
+          phase += (2 * Math.PI * freq) / sr;
+          out[start + i] += Math.sin(phase) * env * gain;
+        }
+      };
+      const addNoise = (t0, decay, gain) => {
+        const start = Math.floor(t0 * sr);
+        const count = Math.floor(decay * sr);
+        for (let i = 0; i < count && start + i < len; i++) {
+          const env = Math.exp(-(i / sr) * (9 / decay));
+          out[start + i] += (Math.random() * 2 - 1) * env * gain;
+        }
+      };
+      const addTone = (t0, freq, decay, gain, dist = false) => {
+        const start = Math.floor(t0 * sr);
+        const count = Math.floor(decay * sr);
+        for (let i = 0; i < count && start + i < len; i++) {
+          const dt = i / sr;
+          const env = Math.exp(-dt * (4.5 / decay));
+          let v = Math.sin(2 * Math.PI * freq * dt) + 0.45 * Math.sin(2 * Math.PI * freq * 1.498 * dt);
+          if (dist) v = Math.tanh(v * 2.4);
+          out[start + i] += v * env * gain;
+        }
+      };
+
+      for (let s = 0; s < totalSteps; s++) {
+        const t = s * stepSec;
+        const m = s % 16;
+        if (type === 'desi_dhol') {
+          if (m === 0 || m === 6 || m === 10) addKick(t, 150, 52, 0.24, 0.65);
+          if (m === 4 || m === 12 || m === 14) addTone(t, 280, 0.14, 0.35);
+          if (m % 2 === 1) addNoise(t, 0.05, 0.14);
+        } else if (type === 'romantic') {
+          const notes = [261.6, 329.6, 392.0, 493.9, 293.7, 349.2, 440.0, 523.3];
+          if (m % 4 === 0) addTone(t, notes[(Math.floor(s / 4)) % notes.length], 0.55, 0.24);
+          if (m === 0 || m === 8) addKick(t, 95, 45, 0.32, 0.35);
+        } else if (type === 'festive') {
+          if (m === 0 || m === 3 || m === 8 || m === 11) addKick(t, 190, 68, 0.18, 0.55);
+          if (m === 6 || m === 14) addTone(t, 360, 0.12, 0.32);
+          if (m % 2 === 0) addNoise(t, 0.04, 0.16);
+        } else if (type === 'drift_phonk') {
+          const cbell = [554, 554, 659, 554, 493, 554, 740, 659];
+          if (m === 0 || m === 8 || m === 10) addKick(t, 130, 38, 0.34, 0.78);
+          if (m % 2 === 0) addTone(t, cbell[(s >> 1) % cbell.length], 0.12, 0.26, true);
+          if (m === 4 || m === 12) addNoise(t, 0.12, 0.34);
+          addNoise(t, 0.025, 0.11);
+        } else if (type === 'dark_cowbell') {
+          const cbell = [415, 415, 493, 415, 370, 370, 415, 330];
+          if (m === 0 || m === 6 || m === 12) addKick(t, 110, 34, 0.4, 0.76);
+          if (m % 2 === 0) addTone(t, cbell[(s >> 1) % cbell.length], 0.18, 0.28, true);
+          if (m === 4 || m === 12) addNoise(t, 0.14, 0.28);
+        } else if (type === 'bass_boost') {
+          if (m === 0 || m === 3 || m === 6 || m === 10 || m === 12) addKick(t, 145, 32, 0.28, 0.85);
+          if (m === 4 || m === 12) addNoise(t, 0.11, 0.38);
+          addNoise(t, 0.02, 0.12);
+        }
+      }
+      // Soft limiter
+      for (let i = 0; i < len; i++) out[i] = Math.tanh(out[i] * 1.15) * 0.82;
+      return { blob: encodeWavMono(out, sr), name: meta.label };
+    }
+
+    function loadAudioBlob(blob, labelName) {
+      if (state.audio.url) URL.revokeObjectURL(state.audio.url);
+      state.audio.url = URL.createObjectURL(blob);
+      state.audio.name = labelName;
+      state.audio.loaded = true;
+      state.audio.muted = false;
+      bgAudio.src = state.audio.url;
+      bgAudio.load();
+      applyAudioGain();
+      syncAudioUI();
+      if (state.isPlaying) bgAudio.play().catch(() => {});
+      showToast('Loaded: ' + labelName);
+    }
+
+    document.querySelectorAll('.beat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const res = synthesizeBeat(btn.dataset.beat);
+        if (!res) return;
+        loadAudioBlob(res.blob, res.name);
+        document.querySelectorAll('.beat-btn').forEach(b => {
+          const act = b === btn;
+          b.className = act
+            ? 'beat-btn py-2 px-1.5 rounded-lg bg-[#00d4da]/20 border border-[#00d4da] text-[10px] font-semibold text-[#00d4da] text-center'
+            : 'beat-btn py-2 px-1.5 rounded-lg bg-[#232327] hover:bg-zinc-700 border border-transparent text-[10px] font-medium text-zinc-100 text-center';
+        });
+      });
+    });
+
+    // --- Real Voiceover Mic Recorder ---
+    const voiceoverBtn = document.getElementById('voiceoverBtn');
+    const voiceoverBtnLabel = document.getElementById('voiceoverBtnLabel');
+    let voRecorder = null;
+    let voChunks = [];
+    let voStream = null;
+    let voTimer = null;
+    let voSeconds = 0;
+
+    if (voiceoverBtn) {
+      voiceoverBtn.addEventListener('click', async () => {
+        if (voRecorder && voRecorder.state === 'recording') {
+          voRecorder.stop();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Mic not supported in this browser');
+          return;
+        }
+        try {
+          voStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          voChunks = [];
+          voRecorder = new MediaRecorder(voStream);
+          voRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) voChunks.push(e.data); };
+          voRecorder.onstop = () => {
+            clearInterval(voTimer);
+            if (voStream) voStream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(voChunks, { type: voRecorder.mimeType || 'audio/webm' });
+            if (blob.size > 0) loadAudioBlob(blob, 'Voiceover (' + voSeconds + 's)');
+            voiceoverBtnLabel.textContent = 'Voiceover';
+            voiceoverBtn.classList.remove('bg-rose-600', 'text-white');
+            voiceoverBtn.classList.add('bg-rose-500/20', 'text-rose-200');
+          };
+          voRecorder.start();
+          voSeconds = 0;
+          voiceoverBtnLabel.textContent = 'Stop 0s';
+          voiceoverBtn.classList.remove('bg-rose-500/20', 'text-rose-200');
+          voiceoverBtn.classList.add('bg-rose-600', 'text-white');
+          voTimer = setInterval(() => {
+            voSeconds += 1;
+            voiceoverBtnLabel.textContent = 'Stop ' + voSeconds + 's';
+          }, 1000);
+          showToast('Recording voiceover...');
+        } catch (err) {
+          showToast('Mic permission denied');
+        }
+      });
+    }
 
     // Boot
     syncFilterUI();
